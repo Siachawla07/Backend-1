@@ -1,0 +1,59 @@
+const express = require('express');
+const app = express();
+
+// ===============================
+// Middleware 1: Logger Middleware
+// ===============================
+const loggerMiddleware = (req, res, next) => {
+  const timestamp = new Date().toISOString();
+    console.log(`[${timestamp}] ${req.method} ${req.url}`);
+      next(); // proceed to the next middleware or route
+      };
+
+      // Apply logger middleware globally
+      app.use(loggerMiddleware);
+
+      // ===============================
+      // Middleware 2: Bearer Token Auth
+      // ===============================
+      const authMiddleware = (req, res, next) => {
+        const authHeader = req.headers['authorization'];
+
+          // Check if Authorization header is present
+            if (!authHeader) {
+                return res.status(401).json({ error: 'Authorization header missing' });
+                  }
+
+                    // Extract token after "Bearer "
+                      const token = authHeader.split(' ')[1];
+
+                        // Validate token
+                          if (token !== 'mysecrettoken') {
+                              return res.status(403).json({ error: 'Invalid or missing token' });
+                                }
+
+                                  next(); // Token is valid → proceed to the protected route
+                                  };
+
+                                  // ===============================
+                                  // Public Route (No Authentication)
+                                  // ===============================
+                                  app.get('/public', (req, res) => {
+                                    res.json({ message: 'This is a public route. No authentication required.' });
+                                    });
+
+                                    // ===============================
+                                    // Protected Route (Requires Token)
+                                    // ===============================
+                                    app.get('/protected', authMiddleware, (req, res) => {
+                                      res.json({ message: 'Access granted to protected route!' });
+                                      });
+
+                                      // ===============================
+                                      // Start the Server
+                                      // ===============================
+                                      const PORT = 3000;
+                                      app.listen(PORT, () => {
+                                        console.log(`🚀 Server running at http://localhost:${PORT}`);
+                                        });
+                                        
